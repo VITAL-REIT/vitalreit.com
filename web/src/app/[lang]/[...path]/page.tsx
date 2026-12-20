@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { GlossaryList } from '@/components/GlossaryList';
 import { LeadershipGroups } from '@/components/LeadershipGroups';
+import { NewsSearch } from '@/components/NewsSearch';
 import { PageHeader } from '@/components/PageHeader';
 import { PROPERTIES_PATH, PropertyDetail } from '@/components/PropertyDetail';
 import { PropertySearch } from '@/components/PropertySearch';
@@ -16,8 +17,8 @@ import styles from './page.module.css';
 /**
  * Every page made in Strapi's Page type, at its path (/about, /investors/governance…).
  * The page's template decides the layout: Sections pages show their sections; Legal pages a centred text column.
- * Leadership adds the leadership groups, Glossary the terms, Property search the properties. Other templates with their own data
- * (News listing…) are built in later phases; until then they show their title, intro and any sections.
+ * Leadership adds the leadership groups, Glossary the terms, Property search the properties, News listing the news. Other templates with their own data
+ * (Reports & filings, Search results) are built in later phases; until then they show their title, intro and any sections.
  *
  * Properties' own pages are here too, at /portfolio/<slug>: a path with no Page under /portfolio/ is looked up as a property.
  */
@@ -25,7 +26,7 @@ import styles from './page.module.css';
 // Paths are lowercase words joined by hyphens (the same rule Strapi enforces), so anything else is a 404 without asking Strapi.
 const SEGMENT = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** Templates whose own data is shown; the rest get a note in development. */
-const BUILT: Page['template'][] = ['Sections', 'Legal', 'Leadership', 'Glossary', 'Property search'];
+const BUILT: Page['template'][] = ['Sections', 'Legal', 'Leadership', 'Glossary', 'Property search', 'News listing'];
 
 type Found = { lang: Locale; path: string } & ({ page: Page; property?: never } | { property: Property; page?: never });
 
@@ -115,6 +116,11 @@ export default async function StrapiPage({ params, searchParams }: PageProps<'/[
       {page.template === 'Property search' && (
         <Suspense fallback={<div style={{ minHeight: '100vh' }} />}>
           <PropertySearch searchParams={searchParams} path={path} lang={lang} />
+        </Suspense>
+      )}
+      {page.template === 'News listing' && (
+        <Suspense fallback={<div style={{ minHeight: '100vh' }} />}>
+          <NewsSearch searchParams={searchParams} path={path} lang={lang} />
         </Suspense>
       )}
       {!BUILT.includes(page.template) && process.env.NODE_ENV === 'development' && (

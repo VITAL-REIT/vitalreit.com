@@ -1,0 +1,21 @@
+.search { padding-block: var(--space-lg) var(--space-section); scroll-margin-top: var(--header-height); }
+/* Pulled up under the page title, as on Our Properties. */
+:global(header.section) + .search { margin-top: calc(-1 * var(--space-section)); }
+
+/* The list and page numbers sit in a narrower left column (3.2 wireframe). */
+.results, .pagination { max-width: 45rem; }
+.results { margin-top: var(--space-lg); }
+.empty { color: var(--color-muted); }
+
+.year + .year { margin-top: var(--space-lg); }
+.yearHeading { padding-bottom: var(--space-xs); border-bottom: 2px solid var(--color-line); font-size: var(--text-h3); font-weight: var(--weight-semibold); }
+
+/* The whole row is clickable through the title's link. */
+.item { position: relative; display: grid; gap: 0.15rem; padding-block: var(--space-sm); border-bottom: 1px solid var(--color-line); }
+.label { font-size: var(--text-xs); }
+.title { font-size: var(--text-body); font-weight: var(--weight-semibold); }
+.title a::after { content: ''; position: absolute; inset: 0; }
+.title a:focus-visible { outline: none; }
+.title a:focus-visible::after { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.item:hover .title { color: var(--color-blue); }
+.date { color: var(--color-muted); }

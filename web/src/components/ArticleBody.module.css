@@ -1,0 +1,16 @@
+/* The article's narrow column; space between blocks comes from the block after it. */
+.body { max-width: 45rem; margin-inline: auto; }
+.body > * + * { margin-top: var(--space-md); }
+
+.media { margin-block: var(--space-md); }
+.image { width: 100%; height: auto; border-radius: var(--radius); }
+.frame { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: var(--radius); background: var(--color-surface); }
+.caption { margin-top: var(--space-xs); font-size: var(--text-xs); color: var(--color-muted); }
+
+/* A blue rule on the left, the quote large and italic, the attribution small underneath. */
+.quote { margin-block: var(--space-lg); padding-left: var(--space-md); border-left: 3px solid var(--color-blue); }
+.quote blockquote { font-size: var(--text-lead); font-style: italic; line-height: 1.4; }
+.quote figcaption { margin-top: var(--space-sm); font-size: var(--text-xs); color: var(--color-muted); }
+
+.callout { margin-block: var(--space-lg); padding: var(--space-lg) var(--space-md); border-radius: var(--radius); background: var(--color-surface); color: var(--color-muted); }
+.calloutHeading { margin-bottom: var(--space-xs); color: var(--color-ink); font-size: var(--text-h3); }

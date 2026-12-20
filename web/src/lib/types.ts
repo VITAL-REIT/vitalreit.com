@@ -45,6 +45,15 @@ export type Property = PropertySummary & {
   locationDetails: { id: number; label: string; value: string }[]; supplementalSchedule?: Link | null; seo?: Seo;
 };
 export type NewsSummary = { documentId: string; slug: string; title: string; date: string; type: string; topics?: { name: string }[] };
+export type ArticleBlock =
+  | { __component: 'article.text'; id: number; body: Blocks }
+  | { __component: 'article.media'; id: number; file?: (Media & { mime?: string }) | null; videoUrl?: string | null; caption?: string | null }
+  | { __component: 'article.quote'; id: number; quote: string; attribution?: string | null }
+  | { __component: 'article.callout'; id: number; heading?: string | null; text: string };
+export type NewsArticle = Omit<NewsSummary, 'topics'> & {
+  summary?: string | null; heroImage?: Media | null; body: ArticleBlock[]; topics: { documentId: string; name: string }[];
+  attachments?: (Media & { name: string; ext?: string; size?: number })[] | null; seo?: Seo;
+};
 
 /** Strapi "blocks" rich text: paragraphs, headings, lists, quotes, code and images, with inline text and links. */
 export type InlineNode =

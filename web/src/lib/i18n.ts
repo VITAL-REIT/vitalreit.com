@@ -67,6 +67,8 @@ const DICTIONARY = {
     searchNews: 'Search news', searchNewsPlaceholder: 'Search by topic or keyword', searchNewsHint: 'Try “distributions,” “financial results” or “Australia.”',
     contentType: 'Content type', allUpdates: 'All updates', pressRelease: 'Press release', companyUpdate: 'Company update',
     noNewsMatch: 'No news matches this search.',
+    share: 'Share', copyLink: 'Copy link', linkCopied: 'Link copied', shareOn: 'Share on {platform}', relatedNews: 'Related news', readAllNews: 'Read all news',
+    attachments: 'Attachments', video: 'Video', watchVideo: 'Watch the video',
     templateComing: 'This page’s data (the “{template}” template) is built in a later phase.' },
   fr: { skipToContent: 'Passer au contenu', menu: 'Menu principal', openMenu: 'Ouvrir le menu', closeMenu: 'Fermer le menu', search: 'Recherche', back: 'Retour', sectionMenu: 'Pages : {section}',
     previous: 'Précédent', next: 'Suivant', footerMenu: 'Mentions légales', social: 'Réseaux sociaux', language: 'Langue',
@@ -88,6 +90,8 @@ const DICTIONARY = {
     searchNews: 'Rechercher des nouvelles', searchNewsPlaceholder: 'Rechercher par sujet ou mot-clé', searchNewsHint: 'Essayez « distributions », « résultats financiers » ou « Australie ».',
     contentType: 'Type de contenu', allUpdates: 'Toutes les nouvelles', pressRelease: 'Communiqué de presse', companyUpdate: 'Mise à jour de la société',
     noNewsMatch: 'Aucune nouvelle ne correspond à cette recherche.',
+    share: 'Partager', copyLink: 'Copier le lien', linkCopied: 'Lien copié', shareOn: 'Partager sur {platform}', relatedNews: 'Nouvelles connexes', readAllNews: 'Toutes les nouvelles',
+    attachments: 'Pièces jointes', video: 'Vidéo', watchVideo: 'Voir la vidéo',
     templateComing: 'Les données de cette page (modèle « {template} ») arrivent dans une phase ultérieure.' },
 } satisfies Record<Locale, Record<string, string>>;
 

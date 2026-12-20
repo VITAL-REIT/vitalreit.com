@@ -1,0 +1,14 @@
+.slider { position: relative; background: var(--color-surface); }
+.track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; }
+.track::-webkit-scrollbar { display: none; }
+.slide { flex: 0 0 100%; scroll-snap-align: start; }
+.slide > * { width: 100%; height: clamp(16rem, 42vw, 37rem); border-radius: 0; object-fit: cover; }
+
+.dots { position: absolute; left: 50%; bottom: var(--space-md); translate: -50% 0; display: flex; gap: 0.5rem; }
+.dot { width: 0.875rem; height: 0.875rem; border-radius: 50%; background: var(--color-muted); box-shadow: 0 0 0 2px rgb(255 255 255 / 0.6); }
+.dot:hover { background: var(--color-ink); }
+.dot[aria-current='true'] { background: var(--color-blue); }
+
+@media (prefers-reduced-motion: reduce) {
+  .track { scroll-behavior: auto; }
+}

@@ -19,6 +19,7 @@ export type Global = {
   socialLinks: { platform: string; url: string }[];
   newsletter?: { heading?: string; text?: string; buttonLabel?: string; consent?: Blocks } | null;
   supportCards: Card[];
+  supplementalSchedule?: Link | null;
   irContact?: {
     heading?: string; intro?: string; email?: string; phone?: string;
     person?: { name: string; title?: string; photo?: Media | null } | null;
@@ -35,7 +36,14 @@ export type KeyFigures = {
   figuresNote?: string | null;
 };
 
-export type PropertySummary = { slug: string; name: string; city: string; country: string; images?: Media[] | null };
+export type PropertySummary = {
+  slug: string; name: string; city: string; country: string; images?: Media[] | null;
+  region?: string | null; propertyType?: string | null; address?: string | null;
+};
+export type Property = PropertySummary & {
+  grossLeasableArea?: number | null; description?: Blocks | null; overviewImage?: Media | null;
+  locationDetails: { id: number; label: string; value: string }[]; supplementalSchedule?: Link | null; seo?: Seo;
+};
 export type NewsSummary = { documentId: string; slug: string; title: string; date: string; type: string; topics?: { name: string }[] };
 
 /** Strapi "blocks" rich text: paragraphs, headings, lists, quotes, code and images, with inline text and links. */

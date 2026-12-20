@@ -1,0 +1,32 @@
+.search { padding-block: var(--space-lg) var(--space-section); scroll-margin-top: var(--header-height); }
+/* Pulled up under the page title (when there is one rather than a Hero): the wireframe has the filters close to it. */
+:global(header.section) + .search { margin-top: calc(-1 * var(--space-section)); }
+.count { margin-top: var(--space-md); font-size: var(--text-small); font-weight: var(--weight-semibold); }
+.empty { margin-top: var(--space-lg); color: var(--color-muted); }
+
+.group { margin-top: calc(var(--space-lg) + var(--space-md)); }
+.group + .group { margin-top: var(--space-lg); }
+.groupHead { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-sm); margin-bottom: var(--space-md); }
+.region { font-size: var(--text-h3); font-weight: var(--weight-semibold); }
+.regionCount { font-size: var(--text-lead); }
+
+/* Three across, two on tablets, one on phones. The whole card is clickable through the name's link. */
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-lg) var(--space-sm); }
+.card { position: relative; display: grid; align-content: start; gap: 0.75rem; }
+.media { aspect-ratio: 3 / 2; }
+.caption { display: flex; justify-content: space-between; gap: var(--space-xs); }
+.name { font-size: var(--text-small); font-weight: var(--weight-semibold); }
+.name a::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius); }
+.name a:focus-visible { outline: none; }
+.name a:focus-visible::after { outline: 2px solid var(--color-focus); outline-offset: 4px; }
+.card:hover .name { color: var(--color-blue); }
+.place { font-size: var(--text-xs); color: var(--color-muted); }
+.icon { flex: none; color: var(--color-muted); }
+.card:hover .icon { color: var(--color-blue); }
+
+@media (max-width: 899px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 599px) {
+  .grid { grid-template-columns: 1fr; }
+}

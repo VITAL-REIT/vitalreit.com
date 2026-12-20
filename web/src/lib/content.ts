@@ -3,7 +3,7 @@ import { cacheLife, cacheTag } from 'next/cache';
 import { strapiGet } from './strapi';
 import type { Locale } from './i18n';
 import type {
-  Contact, GlossaryTerm, Global, Homepage, InvestorEvent, KeyFigures, LeadershipGroup, NewsSummary, Page, Person, PropertySummary, ReportFiling,
+  Contact, GlossaryTerm, Global, Homepage, InvestorEvent, KeyFigures, LeadershipGroup, NewsSummary, Page, Person, Property, PropertySummary, ReportFiling,
 } from './types';
 
 /** What each page asks Strapi for. Populates are explicit so responses stay small and predictable. */
@@ -16,7 +16,7 @@ export async function getGlobal(lang: Locale) {
     locale: lang,
     populate: {
       mainMenu: { populate: ['subLinks'] }, footerNav: true, externalLinks: true, socialLinks: true, newsletter: true,
-      supportCards: { populate: ['link'] },
+      supportCards: { populate: ['link'] }, supplementalSchedule: true,
       irContact: { populate: { person: { fields: ['name', 'title'], populate: ['photo'] } } },
     },
   }, 'global'));
@@ -200,4 +200,32 @@ export async function getPropertiesInDevelopment(lang: Locale) {
     ...propertyFields,
   }, 'properties');
   return res?.data ?? [];
+}
+
+/** Every property, for Our Properties (filtered in lib/propertySearch.ts). Strapi returns at most 100 a request, so this asks page by page. */
+export async function getAllProperties(lang: Locale) {
+  const all: PropertySummary[] = [];
+  for (let page = 1; page <= 20; page++) {
+    const res = await strapiGet<{ data: PropertySummary[]; meta: { pagination: { pageCount: number } } }>('properties', {
+      locale: lang,
+      fields: ['slug', 'name', 'city', 'region', 'country', 'propertyType', 'address'],
+      populate: { images: { fields: ['url', 'alternativeText', 'width', 'height'] } },
+      sort: ['name:asc'],
+      pagination: { page, pageSize: 100 },
+    }, 'properties');
+    all.push(...(res?.data ?? []));
+    if (!res || page >= res.meta.pagination.pageCount) break;
+  }
+  return all;
+}
+
+/** One property's page (2.1.X wireframe), or null. */
+export async function getProperty(lang: Locale, slug: string) {
+  const image = { fields: ['url', 'alternativeText', 'width', 'height'] };
+  const res = await strapiGet<{ data: Property[] }>('properties', {
+    locale: lang,
+    filters: { slug: { $eq: slug } },
+    populate: { images: image, overviewImage: image, locationDetails: true, supplementalSchedule: true, seo: true },
+  }, 'properties');
+  return res?.data?.[0] ?? null;
 }

@@ -59,6 +59,11 @@ const DICTIONARY = {
     formComing: 'The contact form opens soon. In the meantime, please use the contact details on this page.',
     mapPlaceholder: 'Map to come', openMap: 'Open in Google Maps', properties: 'Properties', grossLeasableArea: 'Gross leasable area',
     assetsUnderManagement: 'AUM', closeProfile: 'Close profile', emailInvestorRelations: 'Email Investor Relations', call: 'Call', linkedinProfile: 'LinkedIn profile',
+    filterBy: 'Filter by', allLocations: 'Region / Country', allProvinces: 'State / Territory / Province', allTypes: 'Property type',
+    searchProperties: 'Search properties', searchPropertiesPlaceholder: 'Search by name or location', showing: 'Showing {count}',
+    oneProperty: '1 property', manyProperties: '{count} properties', noProperties: 'No properties match these filters.', clearFilters: 'Clear filters',
+    pages: 'Pages', pageNumber: 'Page {page}', backToProperties: 'Back to properties', propertyOverview: 'Property Overview',
+    locationConnectivity: 'Location & Connectivity', squareFeet: 'SQ FT', photos: 'Photos of {name}', showPhoto: 'Show photo {n} of {count}',
     templateComing: 'This page’s data (the “{template}” template) is built in a later phase.' },
   fr: { skipToContent: 'Passer au contenu', menu: 'Menu principal', openMenu: 'Ouvrir le menu', closeMenu: 'Fermer le menu', search: 'Recherche', back: 'Retour', sectionMenu: 'Pages : {section}',
     previous: 'Précédent', next: 'Suivant', footerMenu: 'Mentions légales', social: 'Réseaux sociaux', language: 'Langue',
@@ -72,6 +77,11 @@ const DICTIONARY = {
     formComing: 'Le formulaire de contact sera bientôt disponible. D’ici là, veuillez utiliser les coordonnées de cette page.',
     mapPlaceholder: 'Carte à venir', openMap: 'Ouvrir dans Google Maps', properties: 'Immeubles', grossLeasableArea: 'Superficie locative brute',
     assetsUnderManagement: 'ASG', closeProfile: 'Fermer le profil', emailInvestorRelations: 'Écrire aux Relations avec les investisseurs', call: 'Appeler', linkedinProfile: 'Profil LinkedIn',
+    filterBy: 'Filtrer par', allLocations: 'Région / Pays', allProvinces: 'État / Territoire / Province', allTypes: 'Type d’immeuble',
+    searchProperties: 'Rechercher un immeuble', searchPropertiesPlaceholder: 'Rechercher par nom ou lieu', showing: '{count} affichés',
+    oneProperty: '1 immeuble', manyProperties: '{count} immeubles', noProperties: 'Aucun immeuble ne correspond à ces filtres.', clearFilters: 'Effacer les filtres',
+    pages: 'Pages', pageNumber: 'Page {page}', backToProperties: 'Retour aux immeubles', propertyOverview: 'Aperçu de l’immeuble',
+    locationConnectivity: 'Emplacement et accès', squareFeet: 'PI²', photos: 'Photos : {name}', showPhoto: 'Afficher la photo {n} sur {count}',
     templateComing: 'Les données de cette page (modèle « {template} ») arrivent dans une phase ultérieure.' },
 } satisfies Record<Locale, Record<string, string>>;
 

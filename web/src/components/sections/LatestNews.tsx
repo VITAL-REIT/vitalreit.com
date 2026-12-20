@@ -1,5 +1,6 @@
 import { getLatestNews } from '@/lib/content';
 import { formatDate, t, type Locale } from '@/lib/i18n';
+import { newsHref } from '@/lib/newsSearch';
 import type { Link } from '@/lib/types';
 import { SmartLink } from '../SmartLink';
 import styles from './LatestNews.module.css';
@@ -22,7 +23,7 @@ export async function LatestNews({ section, lang, id }: Props) {
             {news.map((item) => (
               <li key={item.documentId} className={styles.item}>
                 <h3 className={styles.title}>
-                  <SmartLink lang={lang} link={{ label: item.title, url: `/investors/news-events/${item.slug}` }} />
+                  <SmartLink lang={lang} link={{ label: item.title, url: newsHref(item.slug) }} />
                 </h3>
                 <time dateTime={item.date} className={styles.date}>{formatDate(item.date, lang)}</time>
               </li>

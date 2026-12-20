@@ -2,6 +2,7 @@ import 'server-only';
 import { cacheLife, cacheTag } from 'next/cache';
 import { strapiGet } from './strapi';
 import type { Locale } from './i18n';
+import { NEWS_PAGE_SIZE, NEWS_TYPES, searchWords, type NewsQuery } from './newsSearch';
 import type {
   Contact, GlossaryTerm, Global, Homepage, InvestorEvent, KeyFigures, LeadershipGroup, NewsSummary, Page, Person, Property, PropertySummary, ReportFiling,
 } from './types';
@@ -189,6 +190,28 @@ export async function getLatestNews(lang: Locale, count: number) {
     populate: { topics: { fields: ['name'] } },
   }, 'news-events');
   return res?.data ?? [];
+}
+
+type NewsPage = { data: NewsSummary[]; meta: { pagination: { page: number; pageCount: number; total: number } } };
+
+/**
+ * One page of News & Events (3.2 wireframe), newest first. Each search word must appear in the title, the summary
+ * or a topic's name. A page past the end shows the last page.
+ */
+export async function searchNews(lang: Locale, { q, type, page }: NewsQuery) {
+  const words = searchWords(q);
+  const filters = {
+    ...(type ? { type: { $eq: NEWS_TYPES[type] } } : {}),
+    ...(words.length ? { $and: words.map((w) => ({ $or: [{ title: { $containsi: w } }, { summary: { $containsi: w } }, { topics: { name: { $containsi: w } } }] })) } : {}),
+  };
+  const get = (p: number) => strapiGet<NewsPage>('news-events', {
+    locale: lang, filters, sort: ['date:desc', 'title:asc'], pagination: { page: p, pageSize: NEWS_PAGE_SIZE },
+    fields: ['slug', 'title', 'date', 'type'], populate: { topics: { fields: ['name'] } },
+  }, 'news-events');
+  let res = await get(page);
+  const pageCount = res?.meta.pagination.pageCount ?? 0;
+  if (pageCount && page > pageCount) res = await get(pageCount);
+  return { items: res?.data ?? [], page: res?.meta.pagination.page ?? 1, pageCount, total: res?.meta.pagination.total ?? 0 };
 }
 
 export async function getPropertiesInDevelopment(lang: Locale) {

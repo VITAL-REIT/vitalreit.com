@@ -64,6 +64,9 @@ const DICTIONARY = {
     oneProperty: '1 property', manyProperties: '{count} properties', noProperties: 'No properties match these filters.', clearFilters: 'Clear filters',
     pages: 'Pages', pageNumber: 'Page {page}', backToProperties: 'Back to properties', propertyOverview: 'Property Overview',
     locationConnectivity: 'Location & Connectivity', squareFeet: 'SQ FT', photos: 'Photos of {name}', showPhoto: 'Show photo {n} of {count}',
+    searchNews: 'Search news', searchNewsPlaceholder: 'Search by topic or keyword', searchNewsHint: 'Try “distributions,” “financial results” or “Australia.”',
+    contentType: 'Content type', allUpdates: 'All updates', pressRelease: 'Press release', companyUpdate: 'Company update',
+    noNewsMatch: 'No news matches this search.',
     templateComing: 'This page’s data (the “{template}” template) is built in a later phase.' },
   fr: { skipToContent: 'Passer au contenu', menu: 'Menu principal', openMenu: 'Ouvrir le menu', closeMenu: 'Fermer le menu', search: 'Recherche', back: 'Retour', sectionMenu: 'Pages : {section}',
     previous: 'Précédent', next: 'Suivant', footerMenu: 'Mentions légales', social: 'Réseaux sociaux', language: 'Langue',
@@ -82,6 +85,9 @@ const DICTIONARY = {
     oneProperty: '1 immeuble', manyProperties: '{count} immeubles', noProperties: 'Aucun immeuble ne correspond à ces filtres.', clearFilters: 'Effacer les filtres',
     pages: 'Pages', pageNumber: 'Page {page}', backToProperties: 'Retour aux immeubles', propertyOverview: 'Aperçu de l’immeuble',
     locationConnectivity: 'Emplacement et accès', squareFeet: 'PI²', photos: 'Photos : {name}', showPhoto: 'Afficher la photo {n} sur {count}',
+    searchNews: 'Rechercher des nouvelles', searchNewsPlaceholder: 'Rechercher par sujet ou mot-clé', searchNewsHint: 'Essayez « distributions », « résultats financiers » ou « Australie ».',
+    contentType: 'Type de contenu', allUpdates: 'Toutes les nouvelles', pressRelease: 'Communiqué de presse', companyUpdate: 'Mise à jour de la société',
+    noNewsMatch: 'Aucune nouvelle ne correspond à cette recherche.',
     templateComing: 'Les données de cette page (modèle « {template} ») arrivent dans une phase ultérieure.' },
 } satisfies Record<Locale, Record<string, string>>;
 

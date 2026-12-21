@@ -8,6 +8,7 @@ import { NewsSearch } from '@/components/NewsSearch';
 import { PageHeader } from '@/components/PageHeader';
 import { PROPERTIES_PATH, PropertyDetail } from '@/components/PropertyDetail';
 import { PropertySearch } from '@/components/PropertySearch';
+import { ReportsTable } from '@/components/ReportsTable';
 import { Sections } from '@/components/sections/Sections';
 import { SubNav } from '@/components/SubNav';
 import { getAllProperties, getGlobal, getGlossaryTerms, getLeadershipGroups, getNewsArticle, getNewsSlugs, getPageByPath, getPagePaths, getProperty } from '@/lib/content';
@@ -19,8 +20,8 @@ import styles from './page.module.css';
 /**
  * Every page made in Strapi's Page type, at its path (/about, /investors/governance…).
  * The page's template decides the layout: Sections pages show their sections; Legal pages a centred text column.
- * Leadership adds the leadership groups, Glossary the terms, Property search the properties, News listing the news. Other templates with their own data
- * (Reports & filings, Search results) are built in later phases; until then they show their title, intro and any sections.
+ * Leadership adds the leadership groups, Glossary the terms, Property search the properties, News listing the news, Reports and filings the documents table.
+ * Search results is built in a later phase; until then it shows its title, intro and any sections.
  *
  * Properties' own pages are here too, at /portfolio/<slug>: a path with no Page under /portfolio/ is looked up as a property.
  * So are news articles, at /investors/news-events/<slug>.
@@ -29,7 +30,7 @@ import styles from './page.module.css';
 // Paths are lowercase words joined by hyphens (the same rule Strapi enforces), so anything else is a 404 without asking Strapi.
 const SEGMENT = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** Templates whose own data is shown; the rest get a note in development. */
-const BUILT: Page['template'][] = ['Sections', 'Legal', 'Leadership', 'Glossary', 'Property search', 'News listing'];
+const BUILT: Page['template'][] = ['Sections', 'Legal', 'Leadership', 'Glossary', 'Property search', 'News listing', 'Reports and filings'];
 
 type Found = { lang: Locale; path: string } & (
   | { page: Page; property?: never; article?: never }
@@ -145,6 +146,7 @@ export default async function StrapiPage({ params, searchParams }: PageProps<'/[
       {!startsWithHero && <PageHeader title={page.title} intro={page.intro} split={page.template === 'Glossary'} lang={lang} />}
       {page.template === 'Leadership' && <LeadershipGroups groups={groups} lang={lang} />}
       {page.template === 'Glossary' && <GlossaryList terms={terms} lang={lang} />}
+      {page.template === 'Reports and filings' && <ReportsTable lang={lang} />}
       {/* The list depends on the URL's filters, so it is rendered per request; the rest of the page is prebuilt. */}
       {page.template === 'Property search' && (
         <Suspense fallback={<div style={{ minHeight: '100vh' }} />}>

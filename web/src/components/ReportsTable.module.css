@@ -1,0 +1,49 @@
+.reports { padding-bottom: var(--space-section); }
+/* Pulled up under the page title, as on Our Properties and News. */
+:global(header.section) + .reports { margin-top: calc(-1 * var(--space-section) + var(--space-lg)); }
+.empty { padding-bottom: var(--space-section); color: var(--color-muted); }
+
+/* Desktop: the full table. The Document column stays put while the years scroll sideways (blue scrollbar, as drawn). */
+.scroller { overflow-x: auto; padding-bottom: var(--space-xs); scrollbar-color: var(--color-blue) var(--color-line); }
+.scroller:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }
+.table { width: 100%; min-width: 60rem; border-collapse: separate; border-spacing: 0; font-size: var(--text-small); }
+.table th, .table td { border-bottom: 1px solid var(--color-line); }
+.table thead th { height: 4.5rem; background: var(--color-surface); font-weight: var(--weight-semibold); }
+.docHead, .docName {
+  position: sticky; left: 0; z-index: 1; width: 14.5rem; min-width: 12rem; padding: 0 var(--space-sm) 0 0.5rem;
+  text-align: left; background: var(--color-white); box-shadow: inset -1px 0 0 var(--color-line), 6px 0 6px -6px rgb(0 0 0 / 0.15);
+}
+.docHead { background: var(--color-surface) !important; }
+.docName { height: 4.5rem; font-weight: var(--weight-regular); }
+.year { padding: 0 0.5rem; text-align: center; }
+.cell { padding: 0 0.5rem; text-align: center; }
+
+.type { display: grid; gap: 0.1rem; }
+.typeName { font-weight: var(--weight-semibold); }
+.frequency { font-size: var(--text-xs); color: var(--color-muted); }
+
+.quarters { display: inline-flex; gap: 0.25rem; }
+.annual { display: inline-flex; }
+.doc { display: inline-grid; place-items: center; min-width: 2rem; height: 2rem; border-radius: var(--radius-sm); color: var(--color-blue); font-weight: var(--weight-semibold); }
+a.doc:hover { background: #e8f6fc; text-decoration: underline; text-underline-offset: 3px; }
+.boxed { min-width: 4.75rem; height: 2.6rem; border: 1px solid var(--color-blue); font-weight: var(--weight-medium); }
+.missing { color: #9aa3ae; font-weight: var(--weight-medium); }
+.boxed.missing { border-color: var(--color-line); color: var(--color-muted); }
+
+/* Phones: a year dropdown and one column (responsive wireframe). */
+.mobile { display: none; }
+.pickerLabel { display: grid; gap: var(--space-xs); font-weight: var(--weight-semibold); }
+.selectWrap { position: relative; }
+.select {
+  width: 100%; height: 2.75rem; padding: 0 2.25rem 0 0.75rem; appearance: none; cursor: pointer;
+  border: 1px solid var(--color-line); border-radius: var(--radius-sm); background: var(--color-white); color: var(--color-ink); font: inherit;
+}
+.chevron { position: absolute; right: 0.75rem; top: 50%; translate: 0 -50%; pointer-events: none; color: var(--color-muted); }
+.yearHeading { margin-top: var(--space-md); padding-bottom: var(--space-xs); border-bottom: 2px solid var(--color-line); font-size: var(--text-h3); }
+.listItem { display: grid; gap: var(--space-xs); padding-block: var(--space-sm); border-bottom: 1px solid var(--color-line); }
+.listItem .quarters { gap: var(--space-xs); }
+
+@media (max-width: 760px) {
+  .scroller { display: none; }
+  .mobile { display: block; }
+}

@@ -69,6 +69,8 @@ const DICTIONARY = {
     noNewsMatch: 'No news matches this search.',
     share: 'Share', copyLink: 'Copy link', linkCopied: 'Link copied', shareOn: 'Share on {platform}', relatedNews: 'Related news', readAllNews: 'Read all news',
     attachments: 'Attachments', video: 'Video', watchVideo: 'Watch the video',
+    document: 'Document', quarterly: 'Quarterly', annual: 'Annual', tbc: 'TBC', reportsTable: 'Financial documents by year', notYetAvailable: 'not yet available',
+    browseByYear: 'Browse documents by year', documentsFor: 'Documents for {year}', noReports: 'No documents yet.',
     templateComing: 'This page’s data (the “{template}” template) is built in a later phase.' },
   fr: { skipToContent: 'Passer au contenu', menu: 'Menu principal', openMenu: 'Ouvrir le menu', closeMenu: 'Fermer le menu', search: 'Recherche', back: 'Retour', sectionMenu: 'Pages : {section}',
     previous: 'Précédent', next: 'Suivant', footerMenu: 'Mentions légales', social: 'Réseaux sociaux', language: 'Langue',
@@ -92,6 +94,8 @@ const DICTIONARY = {
     noNewsMatch: 'Aucune nouvelle ne correspond à cette recherche.',
     share: 'Partager', copyLink: 'Copier le lien', linkCopied: 'Lien copié', shareOn: 'Partager sur {platform}', relatedNews: 'Nouvelles connexes', readAllNews: 'Toutes les nouvelles',
     attachments: 'Pièces jointes', video: 'Vidéo', watchVideo: 'Voir la vidéo',
+    document: 'Document', quarterly: 'Trimestriel', annual: 'Annuel', tbc: 'À venir', reportsTable: 'Documents financiers par année', notYetAvailable: 'pas encore disponible',
+    browseByYear: 'Parcourir les documents par année', documentsFor: 'Documents de {year}', noReports: 'Aucun document pour le moment.',
     templateComing: 'Les données de cette page (modèle « {template} ») arrivent dans une phase ultérieure.' },
 } satisfies Record<Locale, Record<string, string>>;
 

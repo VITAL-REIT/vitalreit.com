@@ -3,15 +3,17 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { GlossaryList } from '@/components/GlossaryList';
 import { LeadershipGroups } from '@/components/LeadershipGroups';
+import { NewsArticle } from '@/components/NewsArticle';
 import { NewsSearch } from '@/components/NewsSearch';
 import { PageHeader } from '@/components/PageHeader';
 import { PROPERTIES_PATH, PropertyDetail } from '@/components/PropertyDetail';
 import { PropertySearch } from '@/components/PropertySearch';
 import { Sections } from '@/components/sections/Sections';
 import { SubNav } from '@/components/SubNav';
-import { getAllProperties, getGlobal, getGlossaryTerms, getLeadershipGroups, getPageByPath, getPagePaths, getProperty } from '@/lib/content';
+import { getAllProperties, getGlobal, getGlossaryTerms, getLeadershipGroups, getNewsArticle, getNewsSlugs, getPageByPath, getPagePaths, getProperty } from '@/lib/content';
 import { isEnabledLocale, t, type Locale } from '@/lib/i18n';
-import type { Page, Property } from '@/lib/types';
+import { NEWS_PATH } from '@/lib/newsSearch';
+import type { NewsArticle as Article, Page, Property } from '@/lib/types';
 import styles from './page.module.css';
 
 /**
@@ -21,6 +23,7 @@ import styles from './page.module.css';
  * (Reports & filings, Search results) are built in later phases; until then they show their title, intro and any sections.
  *
  * Properties' own pages are here too, at /portfolio/<slug>: a path with no Page under /portfolio/ is looked up as a property.
+ * So are news articles, at /investors/news-events/<slug>.
  */
 
 // Paths are lowercase words joined by hyphens (the same rule Strapi enforces), so anything else is a 404 without asking Strapi.
@@ -28,7 +31,12 @@ const SEGMENT = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** Templates whose own data is shown; the rest get a note in development. */
 const BUILT: Page['template'][] = ['Sections', 'Legal', 'Leadership', 'Glossary', 'Property search', 'News listing'];
 
-type Found = { lang: Locale; path: string } & ({ page: Page; property?: never } | { property: Property; page?: never });
+type Found = { lang: Locale; path: string } & (
+  | { page: Page; property?: never; article?: never }
+  | { property: Property; page?: never; article?: never }
+  | { article: Article; page?: never; property?: never });
+
+const NEWS_SEGMENTS = NEWS_PATH.slice(1).split('/');
 
 async function load(params: Promise<{ lang: string; path: string[] }>): Promise<Found | null> {
   const { lang, path } = await params;
@@ -36,14 +44,21 @@ async function load(params: Promise<{ lang: string; path: string[] }>): Promise<
   const pagePath = `/${path.join('/')}`;
   const page = await getPageByPath(lang, pagePath);
   if (page) return { lang, page, path: pagePath };
-  const property = path.length === 2 && path[0] === 'portfolio' ? await getProperty(lang, path[1]) : null;
-  return property ? { lang, property, path: pagePath } : null;
+  if (path.length === 2 && path[0] === 'portfolio') {
+    const property = await getProperty(lang, path[1]);
+    return property ? { lang, property, path: pagePath } : null;
+  }
+  if (path.length === NEWS_SEGMENTS.length + 1 && NEWS_SEGMENTS.every((s, i) => path[i] === s)) {
+    const article = await getNewsArticle(lang, path[path.length - 1]);
+    return article ? { lang, article, path: pagePath } : null;
+  }
+  return null;
 }
 
 export async function generateStaticParams({ params }: { params: { lang: string } }) {
   if (!isEnabledLocale(params.lang)) return [{ path: ['about'] }];
-  const [paths, properties] = await Promise.all([getPagePaths(params.lang), getAllProperties(params.lang)]);
-  const all = [...paths.map((p) => p.slice(1).split('/')), ...properties.map((p) => ['portfolio', p.slug])];
+  const [paths, properties, news] = await Promise.all([getPagePaths(params.lang), getAllProperties(params.lang), getNewsSlugs(params.lang)]);
+  const all = [...paths.map((p) => p.slice(1).split('/')), ...properties.map((p) => ['portfolio', p.slug]), ...news.map((slug) => [...NEWS_SEGMENTS, slug])];
   // Next needs at least one path to build ahead of time; pages added later are built on their first visit.
   return all.length ? all.map((path) => ({ path })) : [{ path: ['about'] }];
 }
@@ -57,6 +72,14 @@ export async function generateMetadata({ params }: PageProps<'/[lang]/[...path]'
     const description = property.seo?.metaDescription || [property.propertyType, property.city, property.country].filter(Boolean).join(', ');
     if (description) metadata.description = description;
     if (property.seo?.noindex) metadata.robots = { index: false };
+    return metadata;
+  }
+  if (found.article) {
+    const { article } = found;
+    const metadata: Metadata = { title: article.seo?.metaTitle || article.title };
+    const description = article.seo?.metaDescription || article.summary;
+    if (description) metadata.description = description;
+    if (article.seo?.noindex) metadata.robots = { index: false };
     return metadata;
   }
   const { page } = found;
@@ -80,6 +103,16 @@ export default async function StrapiPage({ params, searchParams }: PageProps<'/[
         {/* Marks "Our Properties" as the section in the sub-menu bar. */}
         <SubNav menu={global?.mainMenu ?? []} path={`${PROPERTIES_PATH}/${found.property.slug}`} lang={lang} />
         <PropertyDetail property={found.property} global={global} lang={lang} />
+      </>
+    );
+  }
+
+  if (found.article) {
+    return (
+      <>
+        {/* Marks "News & events" as the section in the sub-menu bar. */}
+        <SubNav menu={global?.mainMenu ?? []} path={path} lang={lang} />
+        <NewsArticle article={found.article} lang={lang} />
       </>
     );
   }

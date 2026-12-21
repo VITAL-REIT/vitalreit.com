@@ -4,7 +4,7 @@ import { strapiGet } from './strapi';
 import type { Locale } from './i18n';
 import { NEWS_PAGE_SIZE, NEWS_TYPES, searchWords, type NewsQuery } from './newsSearch';
 import type {
-  Contact, GlossaryTerm, Global, Homepage, InvestorEvent, KeyFigures, LeadershipGroup, NewsSummary, Page, Person, Property, PropertySummary, ReportFiling,
+  Contact, GlossaryTerm, Global, Homepage, InvestorEvent, KeyFigures, LeadershipGroup, NewsArticle, NewsSummary, Page, Person, Property, PropertySummary, ReportFiling,
 } from './types';
 
 /** What each page asks Strapi for. Populates are explicit so responses stay small and predictable. */
@@ -212,6 +212,46 @@ export async function searchNews(lang: Locale, { q, type, page }: NewsQuery) {
   const pageCount = res?.meta.pagination.pageCount ?? 0;
   if (pageCount && page > pageCount) res = await get(pageCount);
   return { items: res?.data ?? [], page: res?.meta.pagination.page ?? 1, pageCount, total: res?.meta.pagination.total ?? 0 };
+}
+
+/** One article's page (3.2.X wireframe), or null. */
+export async function getNewsArticle(lang: Locale, slug: string) {
+  const image = { fields: ['url', 'alternativeText', 'width', 'height'] };
+  const res = await strapiGet<{ data: NewsArticle[] }>('news-events', {
+    locale: lang,
+    filters: { slug: { $eq: slug } },
+    populate: {
+      topics: { fields: ['name'] }, heroImage: image, seo: true, attachments: file,
+      body: { on: { 'article.text': true, 'article.media': { populate: { file: { fields: ['url', 'alternativeText', 'width', 'height', 'mime'] } } }, 'article.quote': true, 'article.callout': true } },
+    },
+  }, 'news-events');
+  return res?.data?.[0] ?? null;
+}
+
+/** Every article's slug, for building the pages ahead of time. Strapi returns at most 100 a request. */
+export async function getNewsSlugs(lang: Locale) {
+  const slugs: string[] = [];
+  for (let page = 1; page <= 50; page++) {
+    const res = await strapiGet<{ data: { slug: string }[]; meta: { pagination: { pageCount: number } } }>('news-events', {
+      locale: lang, fields: ['slug'], sort: ['date:desc'], pagination: { page, pageSize: 100 },
+    }, 'news-events');
+    slugs.push(...(res?.data ?? []).map((n) => n.slug));
+    if (!res || page >= res.meta.pagination.pageCount) break;
+  }
+  return slugs;
+}
+
+/** Related news: the latest articles sharing a topic with this one, topped up with the latest news. */
+export async function getRelatedNews(lang: Locale, article: NewsArticle, count = 3) {
+  const query = (filters: object) => strapiGet<{ data: NewsSummary[] }>('news-events', {
+    locale: lang, filters: { documentId: { $ne: article.documentId }, ...filters }, sort: ['date:desc'],
+    pagination: { pageSize: count }, fields: ['slug', 'title', 'date', 'type'],
+  }, 'news-events');
+  const topicIds = article.topics.map((t) => t.documentId);
+  const related = topicIds.length ? (await query({ topics: { documentId: { $in: topicIds } } }))?.data ?? [] : [];
+  if (related.length >= count) return related;
+  const latest = (await query({}))?.data ?? [];
+  return [...related, ...latest.filter((n) => !related.some((r) => r.documentId === n.documentId))].slice(0, count);
 }
 
 export async function getPropertiesInDevelopment(lang: Locale) {

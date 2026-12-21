@@ -72,6 +72,7 @@ const DICTIONARY = {
     document: 'Document', quarterly: 'Quarterly', annual: 'Annual', tbc: 'TBC', reportsTable: 'Financial documents by year', notYetAvailable: 'not yet available',
     browseByYear: 'Browse documents by year', documentsFor: 'Documents for {year}', noReports: 'No documents yet.',
     searchSite: 'Search the site', resultsFor: '{count} results for “{q}”', oneResultFor: '1 result for “{q}”', noResults: 'No results for “{q}”. Try fewer or different words.',
+    previewing: 'Draft preview: you’re seeing unpublished changes.', exitPreview: 'Exit preview',
     searchTabs: 'Filter results', tabAll: 'All', tabProperties: 'Properties', tabNews: 'News', kindPage: 'Page', kindProperty: 'Property', kindNews: 'News', kindDocument: 'Document',
     templateComing: 'This page’s data (the “{template}” template) is built in a later phase.' },
   fr: { skipToContent: 'Passer au contenu', menu: 'Menu principal', openMenu: 'Ouvrir le menu', closeMenu: 'Fermer le menu', search: 'Recherche', back: 'Retour', sectionMenu: 'Pages : {section}',
@@ -99,6 +100,7 @@ const DICTIONARY = {
     document: 'Document', quarterly: 'Trimestriel', annual: 'Annuel', tbc: 'À venir', reportsTable: 'Documents financiers par année', notYetAvailable: 'pas encore disponible',
     browseByYear: 'Parcourir les documents par année', documentsFor: 'Documents de {year}', noReports: 'Aucun document pour le moment.',
     searchSite: 'Rechercher sur le site', resultsFor: '{count} résultats pour « {q} »', oneResultFor: '1 résultat pour « {q} »', noResults: 'Aucun résultat pour « {q} ». Essayez moins de mots ou d’autres mots.',
+    previewing: 'Aperçu du brouillon : vous voyez des modifications non publiées.', exitPreview: 'Quitter l’aperçu',
     searchTabs: 'Filtrer les résultats', tabAll: 'Tout', tabProperties: 'Immeubles', tabNews: 'Nouvelles', kindPage: 'Page', kindProperty: 'Immeuble', kindNews: 'Nouvelle', kindDocument: 'Document',
     templateComing: 'Les données de cette page (modèle « {template} ») arrivent dans une phase ultérieure.' },
 } satisfies Record<Locale, Record<string, string>>;

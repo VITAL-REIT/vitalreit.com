@@ -1,12 +1,16 @@
 import 'server-only';
 import { cacheLife, cacheTag } from 'next/cache';
+import { draftMode } from 'next/headers';
 
 /**
  * The only way the site talks to Strapi. Runs on the server only ('server-only' makes the build fail
  * if browser code imports it), so STRAPI_API_TOKEN never reaches the browser.
  *
  * Responses are cached and refreshed every minute ('minutes' profile). Each is tagged with its content
- * type ("strapi:homepage", "strapi:news-events"…) so Phase 5's publish webhook can refresh them instantly.
+ * type ("strapi:homepage", "strapi:news-events"…); Strapi's publish webhook (app/api/revalidate) refreshes them instantly.
+ *
+ * In draft mode (Strapi's Preview button, app/api/preview) every request asks for draft content. Next.js skips the
+ * cache while draft mode is on, so previews are always current and never cached for visitors.
  */
 type Query = Record<string, unknown>;
 
@@ -39,7 +43,8 @@ export async function strapiGet<T>(path: string, query: Query, tag: string): Pro
   if (!base) throw new StrapiError('STRAPI_URL is not set. Add it to web/.env.local (locally) or the Vercel project settings.');
   if (!token) throw new StrapiError('STRAPI_API_TOKEN is not set. Add a read-only Strapi API token to web/.env.local or the Vercel project settings.');
 
-  const url = `${base}/api/${path}?${toQuery(query)}`;
+  const { isEnabled: draft } = await draftMode();
+  const url = `${base}/api/${path}?${toQuery(draft ? { ...query, status: 'draft' } : query)}`;
   let res: Response;
   try {
     res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });

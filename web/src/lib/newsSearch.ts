@@ -31,8 +31,12 @@ export function newsQueryString({ q, type, page }: Partial<NewsQuery>): string {
   return s ? `?${s}` : '';
 }
 
-/** The search box's words (at most five), each of which must match. */
-export const searchWords = (q: string) => q.split(/\s+/).filter(Boolean).slice(0, 5);
+/**
+ * The search box's words (at most five), each of which must match. A plural "s" on a longer word is dropped,
+ * so "distributions" also finds "distribution" and "results" finds "result".
+ */
+export const searchWords = (q: string) => q.split(/\s+/).filter(Boolean).slice(0, 5)
+  .map((w) => (w.length >= 5 && /[^s]s$/i.test(w) ? w.slice(0, -1) : w));
 
 /** News articles' own pages live under the News & Events page. */
 export const NEWS_PATH = '/investors/news-events';

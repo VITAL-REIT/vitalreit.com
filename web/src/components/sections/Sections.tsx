@@ -60,13 +60,10 @@ function isHalfWidth(s: Section): boolean {
   }
 }
 
-/**
- * Renders a page's sections in the order set in Strapi. Each section type maps to one component.
- * Sections with a heading get an anchor from it ("Tax information" → #tax-information), so links can jump to them.
- */
-export function Sections({ sections, lang, startsPage = true }: { sections: Section[]; lang: Locale; startsPage?: boolean }) {
+/** Each section's anchor from its heading ("Tax information" → "tax-information", repeats get "-2"), or undefined. Search links use these too. */
+export function sectionAnchors(sections: Section[]): (string | undefined)[] {
   const used = new Set<string>();
-  const anchor = (s: Section) => {
+  return sections.map((s) => {
     const heading = 'heading' in s ? s.heading : undefined;
     const base = heading ? slugify(heading) : '';
     if (!base) return undefined;
@@ -74,7 +71,17 @@ export function Sections({ sections, lang, startsPage = true }: { sections: Sect
     for (let n = 2; used.has(id); n++) id = `${base}-${n}`;
     used.add(id);
     return id;
-  };
+  });
+}
+
+/**
+ * Renders a page's sections in the order set in Strapi. Each section type maps to one component.
+ * Sections with a heading get an anchor from it ("Tax information" → #tax-information), so links can jump to them.
+ */
+export function Sections({ sections, lang, startsPage = true }: { sections: Section[]; lang: Locale; startsPage?: boolean }) {
+  const list = sectionAnchors(sections);
+  const ids = new Map(sections.map((s, i) => [s, list[i]]));
+  const anchor = (s: Section) => ids.get(s);
   const out: React.ReactNode[] = [];
   for (let i = 0; i < sections.length; i++) {
     const s = sections[i];

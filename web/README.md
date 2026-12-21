@@ -20,6 +20,12 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Publishing updates and previews
+
+- **`/api/revalidate`** (POST): Strapi's publish webhook. Checks the `x-revalidate-secret` header against `REVALIDATE_SECRET` (401 if wrong or missing), then marks all Strapi data stale so the next visit gets fresh content.
+- **`/api/preview`** (GET): Strapi's Preview button. Checks `?secret=` against `PREVIEW_SECRET` (401 if wrong), only accepts a path on this site in `?url=`, turns on draft mode and opens the page. In draft mode every Strapi request asks for draft content and nothing is cached; a bar floating at the bottom of the screen says so, with **Exit preview** (`/api/exit-preview`).
+- Both secrets are server-only. Set them in `.env.local` and in Vercel, and give Strapi the same `PREVIEW_SECRET`. See `cms/README.md` for the Strapi side.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
+import { draftMode } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
+import { PreviewBanner } from '@/components/PreviewBanner';
 import { getGlobal, getKeyFigures } from '@/lib/content';
-import { ENABLED_LOCALES, isEnabledLocale } from '@/lib/i18n';
+import { ENABLED_LOCALES, isEnabledLocale, t } from '@/lib/i18n';
 
 /** The site stays out of search engines until ALLOW_INDEXING=true is set for the live site (launch checklist). */
 const indexingAllowed = () => process.env.ALLOW_INDEXING === 'true';
@@ -25,9 +27,10 @@ export function generateStaticParams() {
 export default async function LangLayout({ children, params }: LayoutProps<'/[lang]'>) {
   const { lang } = await params;
   if (!isEnabledLocale(lang)) notFound();
-  const [global, keyFigures] = await Promise.all([getGlobal(lang), getKeyFigures(lang)]);
+  const [global, keyFigures, draft] = await Promise.all([getGlobal(lang), getKeyFigures(lang), draftMode()]);
   return (
     <>
+      {draft.isEnabled && <PreviewBanner words={{ previewing: t(lang).previewing, exitPreview: t(lang).exitPreview }} />}
       <Header global={global} lang={lang} />
       <main id="content">{children}</main>
       <Footer global={global} keyFigures={keyFigures} lang={lang} />

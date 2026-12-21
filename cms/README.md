@@ -109,6 +109,11 @@ npm run build
 yarn build
 ```
 
+## Publishing updates and previews
+
+- **Publish → website:** a webhook (Settings → Webhooks) calls the website's `/api/revalidate` on Entry publish, unpublish and delete, with the header `x-revalidate-secret` set to the website's `REVALIDATE_SECRET`. The website then shows the change on the next visit. Without the webhook, changes still appear within a few minutes. While the Vercel site is behind Vercel Authentication, add a second header, `x-vercel-protection-bypass`, with the secret from Vercel's *Protection Bypass for Automation*.
+- **Preview button:** set `CLIENT_URL` (the website's address) and `PREVIEW_SECRET` (the same value as the website's). `config/admin.ts` decides which page each content type opens: its own page (Page, Property, News & Events, Person), the listing that shows it (Report / Filing → Reports & Filings…), or the homepage (Global, Key figures). With either variable missing, Preview stays off.
+
 ## ⚙️ Deployment
 
 Strapi gives you many possible deployment options for your project including [Strapi Cloud](https://cloud.strapi.io). Browse the [deployment section of the documentation](https://docs.strapi.io/dev-docs/deployment) to find the best solution for your use case.

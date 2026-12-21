@@ -2,6 +2,7 @@ import 'server-only';
 import { cacheLife, cacheTag } from 'next/cache';
 import { strapiGet } from './strapi';
 import type { Locale } from './i18n';
+import { buildReportsTable, type ReportType } from './reports';
 import { NEWS_PAGE_SIZE, NEWS_TYPES, searchWords, type NewsQuery } from './newsSearch';
 import type {
   Contact, GlossaryTerm, Global, Homepage, InvestorEvent, KeyFigures, LeadershipGroup, NewsArticle, NewsSummary, Page, Person, Property, PropertySummary, ReportFiling,
@@ -252,6 +253,23 @@ export async function getRelatedNews(lang: Locale, article: NewsArticle, count =
   if (related.length >= count) return related;
   const latest = (await query({}))?.data ?? [];
   return [...related, ...latest.filter((n) => !related.some((r) => r.documentId === n.documentId))].slice(0, count);
+}
+
+/** The Reports & Filings table: every report type and every filing (asked for page by page, 100 at a time). */
+export async function getReportsTable(lang: Locale) {
+  const types = (await strapiGet<{ data: ReportType[] }>('report-types', {
+    locale: lang, fields: ['name', 'frequency', 'order'], sort: ['order:asc'], pagination: { pageSize: 100 },
+  }, 'report-types'))?.data ?? [];
+  const filings: ReportFiling[] = [];
+  for (let page = 1; page <= 50; page++) {
+    const res = await strapiGet<{ data: ReportFiling[]; meta: { pagination: { pageCount: number } } }>('reports-filings', {
+      locale: lang, fields: ['title', 'year', 'period', 'date', 'externalUrl'], sort: ['year:desc', 'date:desc'],
+      populate: { file: { fields: ['url', 'ext', 'size'] }, reportType: { fields: ['name'] } }, pagination: { page, pageSize: 100 },
+    }, 'reports-filings');
+    filings.push(...(res?.data ?? []));
+    if (!res || page >= res.meta.pagination.pageCount) break;
+  }
+  return buildReportsTable(types, filings, lang);
 }
 
 export async function getPropertiesInDevelopment(lang: Locale) {

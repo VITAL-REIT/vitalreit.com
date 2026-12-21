@@ -1,5 +1,5 @@
 import { REGIONS, regionOf, regionOrder } from './regions';
-import { slugify } from './text';
+import { fold, slugify } from './text';
 import type { PropertySummary } from './types';
 
 /**
@@ -19,9 +19,6 @@ export function readQuery(params: SearchParams): PropertyQuery {
   const page = Number.parseInt(first(params.page), 10);
   return { location: first(params.location), province: first(params.province), type: first(params.type), q: first(params.q).slice(0, 100), page: page > 0 ? page : 1 };
 }
-
-/** Lowercase without accents, so "quebec" finds "Québec". */
-const fold = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 const unique = (values: (string | null | undefined)[]) => [...new Set(values.filter((v): v is string => !!v))].sort((a, b) => a.localeCompare(b));
 

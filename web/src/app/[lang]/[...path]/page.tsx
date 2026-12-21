@@ -10,6 +10,7 @@ import { PROPERTIES_PATH, PropertyDetail } from '@/components/PropertyDetail';
 import { PropertySearch } from '@/components/PropertySearch';
 import { ReportsTable } from '@/components/ReportsTable';
 import { Sections } from '@/components/sections/Sections';
+import { SiteSearch } from '@/components/SiteSearch';
 import { SubNav } from '@/components/SubNav';
 import { getAllProperties, getGlobal, getGlossaryTerms, getLeadershipGroups, getNewsArticle, getNewsSlugs, getPageByPath, getPagePaths, getProperty } from '@/lib/content';
 import { isEnabledLocale, t, type Locale } from '@/lib/i18n';
@@ -20,8 +21,8 @@ import styles from './page.module.css';
 /**
  * Every page made in Strapi's Page type, at its path (/about, /investors/governance…).
  * The page's template decides the layout: Sections pages show their sections; Legal pages a centred text column.
- * Leadership adds the leadership groups, Glossary the terms, Property search the properties, News listing the news, Reports and filings the documents table.
- * Search results is built in a later phase; until then it shows its title, intro and any sections.
+ * Leadership adds the leadership groups, Glossary the terms, Property search the properties, News listing the news, Reports and filings the documents table,
+ * Search results the site search.
  *
  * Properties' own pages are here too, at /portfolio/<slug>: a path with no Page under /portfolio/ is looked up as a property.
  * So are news articles, at /investors/news-events/<slug>.
@@ -30,7 +31,7 @@ import styles from './page.module.css';
 // Paths are lowercase words joined by hyphens (the same rule Strapi enforces), so anything else is a 404 without asking Strapi.
 const SEGMENT = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** Templates whose own data is shown; the rest get a note in development. */
-const BUILT: Page['template'][] = ['Sections', 'Legal', 'Leadership', 'Glossary', 'Property search', 'News listing', 'Reports and filings'];
+const BUILT: Page['template'][] = ['Sections', 'Legal', 'Leadership', 'Glossary', 'Property search', 'News listing', 'Reports and filings', 'Search results'];
 
 type Found = { lang: Locale; path: string } & (
   | { page: Page; property?: never; article?: never }
@@ -88,7 +89,8 @@ export async function generateMetadata({ params }: PageProps<'/[lang]/[...path]'
   const metadata: Metadata = { title: page.seo?.metaTitle || page.title };
   const description = page.seo?.metaDescription || page.intro;
   if (description) metadata.description = description;
-  if (page.seo?.noindex) metadata.robots = { index: false };
+  // Search results pages stay out of search engines, as is usual for site search.
+  if (page.seo?.noindex || page.template === 'Search results') metadata.robots = { index: false };
   return metadata;
 }
 
@@ -143,7 +145,7 @@ export default async function StrapiPage({ params, searchParams }: PageProps<'/[
   return (
     <>
       {subNav}
-      {!startsWithHero && <PageHeader title={page.title} intro={page.intro} split={page.template === 'Glossary'} lang={lang} />}
+      {!startsWithHero && <PageHeader title={page.title} intro={page.intro} split={page.template === 'Glossary' || page.template === 'Search results'} lang={lang} />}
       {page.template === 'Leadership' && <LeadershipGroups groups={groups} lang={lang} />}
       {page.template === 'Glossary' && <GlossaryList terms={terms} lang={lang} />}
       {page.template === 'Reports and filings' && <ReportsTable lang={lang} />}
@@ -156,6 +158,11 @@ export default async function StrapiPage({ params, searchParams }: PageProps<'/[
       {page.template === 'News listing' && (
         <Suspense fallback={<div style={{ minHeight: '100vh' }} />}>
           <NewsSearch searchParams={searchParams} path={path} lang={lang} />
+        </Suspense>
+      )}
+      {page.template === 'Search results' && (
+        <Suspense fallback={<div style={{ minHeight: '60vh' }} />}>
+          <SiteSearch searchParams={searchParams} path={path} lang={lang} />
         </Suspense>
       )}
       {!BUILT.includes(page.template) && process.env.NODE_ENV === 'development' && (

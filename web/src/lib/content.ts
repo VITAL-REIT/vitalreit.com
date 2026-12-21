@@ -193,6 +193,12 @@ export async function getLatestNews(lang: Locale, count: number) {
   return res?.data ?? [];
 }
 
+/** Each search word must appear in the title, the summary or a topic's name. */
+const newsFilters = (q: string, type: string) => ({
+  ...(type ? { type: { $eq: type } } : {}),
+  ...(searchWords(q).length ? { $and: searchWords(q).map((w) => ({ $or: [{ title: { $containsi: w } }, { summary: { $containsi: w } }, { topics: { name: { $containsi: w } } }] })) } : {}),
+});
+
 type NewsPage = { data: NewsSummary[]; meta: { pagination: { page: number; pageCount: number; total: number } } };
 
 /**
@@ -200,11 +206,7 @@ type NewsPage = { data: NewsSummary[]; meta: { pagination: { page: number; pageC
  * or a topic's name. A page past the end shows the last page.
  */
 export async function searchNews(lang: Locale, { q, type, page }: NewsQuery) {
-  const words = searchWords(q);
-  const filters = {
-    ...(type ? { type: { $eq: NEWS_TYPES[type] } } : {}),
-    ...(words.length ? { $and: words.map((w) => ({ $or: [{ title: { $containsi: w } }, { summary: { $containsi: w } }, { topics: { name: { $containsi: w } } }] })) } : {}),
-  };
+  const filters = newsFilters(q, type ? NEWS_TYPES[type] : '');
   const get = (p: number) => strapiGet<NewsPage>('news-events', {
     locale: lang, filters, sort: ['date:desc', 'title:asc'], pagination: { page: p, pageSize: NEWS_PAGE_SIZE },
     fields: ['slug', 'title', 'date', 'type'], populate: { topics: { fields: ['name'] } },
@@ -270,6 +272,35 @@ export async function getReportsTable(lang: Locale) {
     if (!res || page >= res.meta.pagination.pageCount) break;
   }
   return buildReportsTable(types, filings, lang);
+}
+
+/** Site search: `limit` news matches from `start` (newest first), and how many match in all. */
+export async function searchNewsRange(lang: Locale, q: string, start: number, limit: number) {
+  const res = await strapiGet<{ data: NewsSummary[]; meta: { pagination: { total: number } } }>('news-events', {
+    locale: lang, filters: newsFilters(q, ''), sort: ['date:desc', 'title:asc'], pagination: { start, limit: Math.max(limit, 1) },
+    fields: ['slug', 'title', 'date', 'type'],
+  }, 'news-events');
+  return { items: limit > 0 ? res?.data ?? [] : [], total: res?.meta.pagination.total ?? 0 };
+}
+
+/** Site search: Reports & Filings documents whose title or type has every word (at most 50, newest first). */
+export async function searchDocuments(lang: Locale, q: string) {
+  const words = searchWords(q);
+  if (!words.length) return [];
+  const res = await strapiGet<{ data: (ReportFiling & { reportType?: { documentId: string; name: string } | null })[] }>('reports-filings', {
+    locale: lang, sort: ['year:desc', 'date:desc'], pagination: { pageSize: 50 },
+    filters: { $and: words.map((w) => ({ $or: [{ title: { $containsi: w } }, { reportType: { name: { $containsi: w } } }] })) },
+    fields: ['title', 'year', 'period', 'date', 'externalUrl'], populate: { file: { fields: ['url', 'ext', 'size'] }, reportType: { fields: ['name'] } },
+  }, 'reports-filings');
+  return res?.data ?? [];
+}
+
+/** Site search: every page with its sections, for searching their text. */
+export async function getSearchablePages(lang: Locale) {
+  const res = await strapiGet<{ data: Page[] }>('pages', {
+    locale: lang, populate: { seo: true, sections: sectionsPopulate }, pagination: { pageSize: 100 },
+  }, 'pages');
+  return res?.data ?? [];
 }
 
 export async function getPropertiesInDevelopment(lang: Locale) {
